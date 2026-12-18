@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#0b1120" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>GymLog — Workout Tracker</title>
@@ -32,19 +32,24 @@
       --surface-2: #f8fafc;
       --border: #cbd5e1;
       --text: #0f172a;
-      --text-muted: #64748b;
-      --accent: #0284c7;
-      --accent-dark: #0369a1;
-      --success: #16a34a;
-      --success-bg: rgba(22, 163, 74, 0.12);
-      --danger: #dc2626;
-      --danger-bg: rgba(220, 38, 38, 0.1);
-      --warning: #d97706;
+      --text-muted: #475569;
+      --accent: #0369a1;
+      --accent-dark: #075985;
+      --success: #15803d;
+      --success-bg: rgba(21, 128, 61, 0.12);
+      --danger: #b91c1c;
+      --danger-bg: rgba(185, 28, 28, 0.1);
+      --warning: #b45309;
     }
 
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-padding-top: 76px;
+      scroll-padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 20px);
     }
 
     html, body {
@@ -69,7 +74,7 @@
       background: rgba(11, 17, 32, 0.92);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) 12px calc(16px + env(safe-area-inset-left, 0px));
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -113,12 +118,13 @@
     main {
       max-width: 680px;
       margin: 0 auto;
-      padding: 16px;
+      padding: 16px calc(16px + env(safe-area-inset-right, 0px)) 16px calc(16px + env(safe-area-inset-left, 0px));
     }
 
     h1, h2, h3 {
       margin: 0 0 10px 0;
       line-height: 1.25;
+      overflow-wrap: anywhere;
     }
 
     h2 {
@@ -132,6 +138,7 @@
     .muted {
       color: var(--text-muted);
       font-size: 0.9rem;
+      overflow-wrap: anywhere;
     }
 
     .card {
@@ -140,6 +147,40 @@
       border-radius: var(--radius);
       padding: 14px;
       margin-bottom: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .alert-banner {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .text-wrap {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .wo-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+      margin-bottom: 10px;
+    }
+
+    .wo-meta-title {
+      flex: 2 1 180px;
+      min-width: 0;
+      margin-bottom: 0;
+    }
+
+    .wo-meta-date {
+      flex: 1 1 145px;
+      min-width: 0;
+      margin-bottom: 0;
     }
 
     .card.done-card {
@@ -349,6 +390,8 @@
       right: 0;
       z-index: 30;
       height: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
+      padding-left: env(safe-area-inset-left, 0px);
+      padding-right: env(safe-area-inset-right, 0px);
       padding-bottom: env(safe-area-inset-bottom, 0px);
       background: var(--surface);
       border-top: 1px solid var(--border);
@@ -413,7 +456,7 @@
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      padding: 16px;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
     }
 
     @media (min-width: 600px) {
@@ -469,11 +512,11 @@
 <body>
   <header>
     <div class="brand">
-      <span>🏋️</span>
+      <span aria-hidden="true">🏋️</span>
       <span>GymLog</span>
     </div>
     <div class="header-actions">
-      <span id="save-pill" class="save-pill">Saved</span>
+      <span id="save-pill" class="save-pill" aria-hidden="true">Saved</span>
       <button id="theme-btn" class="icon-btn" type="button" title="Toggle light/dark theme" aria-label="Toggle theme">🌙</button>
     </div>
   </header>
@@ -481,20 +524,20 @@
   <main id="app"></main>
 
   <nav class="bottom-nav" aria-label="Primary navigation">
-    <button class="nav-btn active" data-tab="workout" type="button">
-      <span class="nav-icon">⚡</span>
+    <button class="nav-btn active" data-tab="workout" type="button" aria-current="page">
+      <span class="nav-icon" aria-hidden="true">⚡</span>
       <span>Workout</span>
     </button>
     <button class="nav-btn" data-tab="history" type="button">
-      <span class="nav-icon">📅</span>
+      <span class="nav-icon" aria-hidden="true">📅</span>
       <span>History</span>
     </button>
     <button class="nav-btn" data-tab="templates" type="button">
-      <span class="nav-icon">📋</span>
+      <span class="nav-icon" aria-hidden="true">📋</span>
       <span>Templates</span>
     </button>
     <button class="nav-btn" data-tab="data" type="button">
-      <span class="nav-icon">💾</span>
+      <span class="nav-icon" aria-hidden="true">💾</span>
       <span>Backup</span>
     </button>
   </nav>
@@ -515,6 +558,7 @@
         editingTemplateId: null,
         historyQuery: "",
         showLauncher: false,
+        corruptRaw: null,
         data: {
           version: 1,
           templates: [],
@@ -544,11 +588,21 @@
       }
 
       function formatDate(iso) {
-        if (!iso) return "";
-        const parts = iso.split("-");
-        if (parts.length !== 3) return iso;
-        const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-        if (Number.isNaN(d.getTime())) return iso;
+        if (!iso || typeof iso !== "string") return "";
+        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso.trim());
+        if (!match) return iso;
+        const y = Number(match[1]);
+        const m = Number(match[2]);
+        const day = Number(match[3]);
+        const d = new Date(y, m - 1, day);
+        if (
+          Number.isNaN(d.getTime()) ||
+          d.getFullYear() !== y ||
+          d.getMonth() !== m - 1 ||
+          d.getDate() !== day
+        ) {
+          return iso;
+        }
         return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
       }
 
@@ -572,52 +626,89 @@
 
       function flashSaved() {
         savePill.classList.add("visible");
+        savePill.setAttribute("aria-hidden", "false");
         clearTimeout(saveTimer);
         saveTimer = setTimeout(() => {
           savePill.classList.remove("visible");
+          savePill.setAttribute("aria-hidden", "true");
         }, 1200);
       }
 
       function saveData() {
+        if (state.corruptRaw !== null) {
+          showToast("Auto-save paused to protect corrupt storage. Copy or reset it first.");
+          return false;
+        }
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
           flashSaved();
+          return true;
         } catch (err) {
           showToast("Warning: could not write to browser storage.");
+          return false;
         }
       }
 
-      function normalizeExercise(ex, isWorkout) {
+      function isPlainObject(val) {
+        return Boolean(val) && typeof val === "object" && !Array.isArray(val);
+      }
+
+      function uniqueId(candidate, prefix, seen) {
+        let id = typeof candidate === "string" && candidate ? candidate : uid(prefix);
+        while (seen.has(id)) {
+          id = uid(prefix);
+        }
+        seen.add(id);
+        return id;
+      }
+
+      function normalizeExercise(ex, isWorkout, seenIds) {
         const base = {
-          id: typeof ex?.id === "string" && ex.id ? ex.id : uid(isWorkout ? "wex" : "ex"),
-          name: String(ex?.name ?? ""),
-          target: String(ex?.target ?? ""),
-          notes: String(ex?.notes ?? "")
+          id: uniqueId(ex.id, isWorkout ? "wex" : "ex", seenIds),
+          name: String(ex.name ?? ""),
+          target: String(ex.target ?? ""),
+          notes: String(ex.notes ?? "")
         };
         if (isWorkout) {
-          base.done = Boolean(ex?.done);
+          base.done = Boolean(ex.done);
         }
         return base;
       }
 
       function normalizeData(raw) {
-        const templates = Array.isArray(raw?.templates) ? raw.templates.map(t => ({
-          id: typeof t?.id === "string" && t.id ? t.id : uid("tpl"),
-          name: String(t?.name ?? "Untitled Template"),
-          exercises: Array.isArray(t?.exercises) ? t.exercises.map(e => normalizeExercise(e, false)) : [],
-          updatedAt: String(t?.updatedAt ?? new Date().toISOString())
-        })) : [];
+        const seenTemplates = new Set();
+        const templates = Array.isArray(raw?.templates)
+          ? raw.templates.filter(isPlainObject).map(t => {
+              const seenEx = new Set();
+              return {
+                id: uniqueId(t.id, "tpl", seenTemplates),
+                name: String(t.name ?? "Untitled Template"),
+                exercises: Array.isArray(t.exercises)
+                  ? t.exercises.filter(isPlainObject).map(e => normalizeExercise(e, false, seenEx))
+                  : [],
+                updatedAt: String(t.updatedAt ?? new Date().toISOString())
+              };
+            })
+          : [];
 
-        const workouts = Array.isArray(raw?.workouts) ? raw.workouts.map(w => ({
-          id: typeof w?.id === "string" && w.id ? w.id : uid("wo"),
-          date: String(w?.date ?? todayISO()),
-          name: String(w?.name ?? "Workout"),
-          templateId: typeof w?.templateId === "string" ? w.templateId : null,
-          notes: String(w?.notes ?? ""),
-          exercises: Array.isArray(w?.exercises) ? w.exercises.map(e => normalizeExercise(e, true)) : [],
-          createdAt: String(w?.createdAt ?? new Date().toISOString()),
-          updatedAt: String(w?.updatedAt ?? new Date().toISOString())
-        })) : [];
+        const seenWorkouts = new Set();
+        const workouts = Array.isArray(raw?.workouts)
+          ? raw.workouts.filter(isPlainObject).map(w => {
+              const seenEx = new Set();
+              return {
+                id: uniqueId(w.id, "wo", seenWorkouts),
+                date: String(w.date ?? todayISO()),
+                name: String(w.name ?? "Workout"),
+                templateId: typeof w.templateId === "string" ? w.templateId : null,
+                notes: String(w.notes ?? ""),
+                exercises: Array.isArray(w.exercises)
+                  ? w.exercises.filter(isPlainObject).map(e => normalizeExercise(e, true, seenEx))
+                  : [],
+                createdAt: String(w.createdAt ?? new Date().toISOString()),
+                updatedAt: String(w.updatedAt ?? new Date().toISOString())
+              };
+            })
+          : [];
 
         return { version: 1, templates, workouts };
       }
@@ -626,9 +717,18 @@
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
-            state.data = normalizeData(JSON.parse(raw));
+            const parsed = JSON.parse(raw);
+            if (!isPlainObject(parsed)) {
+              throw new Error("Stored data is not an object");
+            }
+            state.data = normalizeData(parsed);
           }
         } catch (err) {
+          try {
+            state.corruptRaw = localStorage.getItem(STORAGE_KEY) || "";
+          } catch (_) {
+            state.corruptRaw = "";
+          }
           state.data = { version: 1, templates: [], workouts: [] };
         }
 
@@ -642,8 +742,13 @@
 
       function sortedWorkouts() {
         return [...state.data.workouts].sort((a, b) => {
-          if (a.date !== b.date) return b.date.localeCompare(a.date);
-          return (b.createdAt || "").localeCompare(a.createdAt || "");
+          const ad = a.date || "";
+          const bd = b.date || "";
+          if (ad !== bd) return bd > ad ? 1 : -1;
+          const ac = a.createdAt || "";
+          const bc = b.createdAt || "";
+          if (ac === bc) return 0;
+          return bc > ac ? 1 : -1;
         });
       }
 
@@ -756,9 +861,46 @@
         showToast("Added 2 sample templates");
       }
 
+      function showModal(html, setupFn) {
+        const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        modalRoot.innerHTML = html;
+
+        const backdrop = modalRoot.querySelector(".modal-backdrop");
+        const dialog = modalRoot.querySelector(".modal");
+
+        function onKeyDown(e) {
+          if (e.key === "Escape") {
+            e.preventDefault();
+            close();
+          }
+        }
+
+        function close() {
+          document.removeEventListener("keydown", onKeyDown);
+          modalRoot.innerHTML = "";
+          if (previousFocus && document.contains(previousFocus)) {
+            previousFocus.focus();
+          }
+        }
+
+        document.addEventListener("keydown", onKeyDown);
+        if (backdrop) {
+          backdrop.addEventListener("click", (e) => {
+            if (e.target === backdrop) close();
+          });
+        }
+
+        setupFn(close);
+
+        if (dialog) {
+          const firstBtn = dialog.querySelector("button, [href], input, textarea, select");
+          if (firstBtn) firstBtn.focus();
+        }
+      }
+
       function openModal({ title, bodyHtml, confirmLabel, confirmClass = "primary", onConfirm }) {
-        modalRoot.innerHTML = `
-          <div class="modal-backdrop" id="modal-backdrop">
+        const html = `
+          <div class="modal-backdrop">
             <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
               <h3 id="modal-title">${escapeHtml(title)}</h3>
               <div style="margin: 12px 0 18px 0;">${bodyHtml}</div>
@@ -770,14 +912,12 @@
           </div>
         `;
 
-        const close = () => { modalRoot.innerHTML = ""; };
-        document.getElementById("modal-cancel").addEventListener("click", close);
-        document.getElementById("modal-backdrop").addEventListener("click", (e) => {
-          if (e.target.id === "modal-backdrop") close();
-        });
-        document.getElementById("modal-confirm").addEventListener("click", () => {
-          close();
-          onConfirm();
+        showModal(html, (close) => {
+          document.getElementById("modal-cancel").addEventListener("click", close);
+          document.getElementById("modal-confirm").addEventListener("click", () => {
+            close();
+            onConfirm();
+          });
         });
       }
 
@@ -810,8 +950,10 @@
                 notes: ex.notes
               }));
               linkedTpl.updatedAt = new Date().toISOString();
-              saveData();
-              showToast(`Updated template "${linkedTpl.name}"`);
+              if (saveData()) {
+                render();
+                showToast(`Updated template "${linkedTpl.name}"`);
+              }
             }
           });
         } else {
@@ -834,9 +976,10 @@
               };
               state.data.templates.push(newTpl);
               workout.templateId = newTpl.id;
-              saveData();
-              render();
-              showToast(`Saved template "${newTpl.name}"`);
+              if (saveData()) {
+                render();
+                showToast(`Saved template "${newTpl.name}"`);
+              }
             }
           });
         }
@@ -871,11 +1014,11 @@
             const summary = t.exercises.map(e => e.name || "Untitled").join(" • ");
             return `
               <button type="button" class="template-pick-btn" data-start-tpl="${escapeHtml(t.id)}">
-                <div>
+                <div class="text-wrap">
                   <div style="font-size:1.05rem;">${escapeHtml(t.name || "Untitled Template")}</div>
                   <div class="template-pick-meta">${t.exercises.length} exercise(s)${summary ? " — " + escapeHtml(summary) : ""}</div>
                 </div>
-                <span style="color:var(--accent); font-size:1.2rem;">→</span>
+                <span aria-hidden="true" style="color:var(--accent); font-size:1.2rem;">→</span>
               </button>
             `;
           }).join("");
@@ -922,6 +1065,8 @@
                   type="button"
                   class="done-toggle ${ex.done ? "checked" : ""}"
                   data-toggle-done="${escapeHtml(ex.id)}"
+                  aria-pressed="${ex.done ? "true" : "false"}"
+                  aria-label="Mark ${escapeHtml(ex.name || `Exercise ${idx + 1}`)} done"
                 >
                   <span>${ex.done ? "✓ Done" : "Mark Done"}</span>
                 </button>
@@ -978,12 +1123,12 @@
           </div>
 
           <div class="card">
-            <div class="row" style="align-items:flex-end; margin-bottom:10px;">
-              <div class="field grow" style="margin-bottom:0;">
+            <div class="wo-meta-row">
+              <div class="field wo-meta-title">
                 <label for="wo-name">Workout Title</label>
                 <input id="wo-name" type="text" value="${escapeHtml(workout.name)}" placeholder="Workout name" />
               </div>
-              <div class="field" style="width:155px; margin-bottom:0;">
+              <div class="field wo-meta-date">
                 <label for="wo-date">Date</label>
                 <input id="wo-date" type="date" value="${escapeHtml(workout.date)}" />
               </div>
@@ -1030,7 +1175,9 @@
         });
 
         document.getElementById("wo-date").addEventListener("change", (e) => {
-          workout.date = e.target.value || todayISO();
+          const val = e.target.value || todayISO();
+          workout.date = val;
+          e.target.value = val;
           workout.updatedAt = new Date().toISOString();
           saveData();
         });
@@ -1059,8 +1206,9 @@
             workout.updatedAt = new Date().toISOString();
             saveData();
             btn.classList.toggle("checked", ex.done);
+            btn.setAttribute("aria-pressed", ex.done ? "true" : "false");
             btn.querySelector("span").textContent = ex.done ? "✓ Done" : "Mark Done";
-            const card = appEl.querySelector(`[data-ex-card="${CSS.escape(ex.id)}"]`);
+            const card = btn.closest("[data-ex-card]");
             if (card) card.classList.toggle("done-card", ex.done);
             const pill = document.getElementById("workout-progress-pill");
             if (pill) {
@@ -1073,18 +1221,26 @@
         appEl.querySelectorAll("[data-remove-wex]").forEach(btn => {
           btn.addEventListener("click", () => {
             const exId = btn.dataset.removeWex;
+            const y = window.scrollY;
             workout.exercises = workout.exercises.filter(item => item.id !== exId);
             workout.updatedAt = new Date().toISOString();
             saveData();
             render();
+            window.scrollTo(0, y);
           });
         });
 
         document.getElementById("add-wex-btn").addEventListener("click", () => {
-          workout.exercises.push({ id: uid("wex"), name: "", target: "", notes: "", done: false });
+          const newEx = { id: uid("wex"), name: "", target: "", notes: "", done: false };
+          workout.exercises.push(newEx);
           workout.updatedAt = new Date().toISOString();
           saveData();
           render();
+          const newInput = document.getElementById(`wex-name-${newEx.id}`);
+          if (newInput) {
+            newInput.focus();
+            newInput.scrollIntoView({ block: "nearest" });
+          }
         });
 
         document.getElementById("sync-tpl-btn").addEventListener("click", () => syncTemplateFromWorkout(workout));
@@ -1112,6 +1268,7 @@
           ? all.filter(w =>
               (w.name || "").toLowerCase().includes(q) ||
               (w.date || "").toLowerCase().includes(q) ||
+              (formatDate(w.date) || "").toLowerCase().includes(q) ||
               (w.notes || "").toLowerCase().includes(q) ||
               w.exercises.some(e =>
                 (e.name || "").toLowerCase().includes(q) ||
@@ -1139,7 +1296,7 @@
           return `
             <div class="card">
               <div class="row" style="justify-content:space-between; align-items:flex-start; margin-bottom:6px;">
-                <div>
+                <div class="text-wrap">
                   <h3 style="margin:0;">${escapeHtml(w.name || "Untitled Workout")}</h3>
                   <div class="muted">${escapeHtml(formatDate(w.date))}</div>
                 </div>
@@ -1315,28 +1472,41 @@
             const dir = Number(btn.dataset.dir);
             const targetIdx = idx + dir;
             if (targetIdx < 0 || targetIdx >= tpl.exercises.length) return;
+            const y = window.scrollY;
             const [item] = tpl.exercises.splice(idx, 1);
             tpl.exercises.splice(targetIdx, 0, item);
             tpl.updatedAt = new Date().toISOString();
             saveData();
             render();
+            window.scrollTo(0, y);
+            const nextBtn = appEl.querySelector(`[data-move-ex="${targetIdx}"][data-dir="${dir}"]`)
+              || appEl.querySelector(`[data-move-ex="${targetIdx}"][data-dir="${-dir}"]`);
+            if (nextBtn) nextBtn.focus();
           });
         });
 
         appEl.querySelectorAll("[data-del-tex]").forEach(btn => {
           btn.addEventListener("click", () => {
+            const y = window.scrollY;
             tpl.exercises = tpl.exercises.filter(item => item.id !== btn.dataset.delTex);
             tpl.updatedAt = new Date().toISOString();
             saveData();
             render();
+            window.scrollTo(0, y);
           });
         });
 
         document.getElementById("add-tex-btn").addEventListener("click", () => {
-          tpl.exercises.push({ id: uid("ex"), name: "", target: "", notes: "" });
+          const newEx = { id: uid("ex"), name: "", target: "", notes: "" };
+          tpl.exercises.push(newEx);
           tpl.updatedAt = new Date().toISOString();
           saveData();
           render();
+          const newInput = document.getElementById(`tex-name-${newEx.id}`);
+          if (newInput) {
+            newInput.focus();
+            newInput.scrollIntoView({ block: "nearest" });
+          }
         });
 
         document.getElementById("delete-tpl-btn").addEventListener("click", () => {
@@ -1367,7 +1537,7 @@
         const listHtml = tpls.map(t => `
           <div class="card">
             <div class="row" style="justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
-              <div>
+              <div class="text-wrap">
                 <h3 style="margin:0;">${escapeHtml(t.name || "Untitled Template")}</h3>
                 <div class="muted">${t.exercises.length} exercise(s)</div>
               </div>
@@ -1437,30 +1607,69 @@
       }
 
       function importParsedJson(parsed, mode) {
-        if (!parsed || typeof parsed !== "object" || (!Array.isArray(parsed.templates) && !Array.isArray(parsed.workouts))) {
+        if (!isPlainObject(parsed) || (!Array.isArray(parsed.templates) && !Array.isArray(parsed.workouts))) {
           showToast("Invalid GymLog JSON format.");
           return;
         }
         const incoming = normalizeData(parsed);
+        const prevSnapshot = {
+          data: state.data,
+          activeWorkoutId: state.activeWorkoutId,
+          editingTemplateId: state.editingTemplateId,
+          corruptRaw: state.corruptRaw
+        };
+
+        let addedTemplates = 0;
+        let addedWorkouts = 0;
 
         if (mode === "replace") {
           state.data = incoming;
           state.activeWorkoutId = sortedWorkouts()[0]?.id || null;
           state.editingTemplateId = null;
+          state.corruptRaw = null;
+          addedTemplates = incoming.templates.length;
+          addedWorkouts = incoming.workouts.length;
         } else {
-          const tplIds = new Set(state.data.templates.map(t => t.id));
-          const woIds = new Set(state.data.workouts.map(w => w.id));
+          const nextTemplates = [...state.data.templates];
+          const nextWorkouts = [...state.data.workouts];
+          const tplIds = new Set(nextTemplates.map(t => t.id));
+          const woIds = new Set(nextWorkouts.map(w => w.id));
+
           for (const t of incoming.templates) {
-            if (!tplIds.has(t.id)) state.data.templates.push(t);
+            if (!tplIds.has(t.id)) {
+              tplIds.add(t.id);
+              nextTemplates.push(t);
+              addedTemplates++;
+            }
           }
           for (const w of incoming.workouts) {
-            if (!woIds.has(w.id)) state.data.workouts.push(w);
+            if (!woIds.has(w.id)) {
+              woIds.add(w.id);
+              nextWorkouts.push(w);
+              addedWorkouts++;
+            }
           }
+          state.data = { version: 1, templates: nextTemplates, workouts: nextWorkouts };
         }
 
-        saveData();
+        if (!saveData()) {
+          state.data = prevSnapshot.data;
+          state.activeWorkoutId = prevSnapshot.activeWorkoutId;
+          state.editingTemplateId = prevSnapshot.editingTemplateId;
+          state.corruptRaw = prevSnapshot.corruptRaw;
+          return;
+        }
+
         render();
-        showToast(`Imported ${incoming.templates.length} template(s) & ${incoming.workouts.length} workout(s)`);
+        if (mode === "merge") {
+          showToast(
+            addedTemplates === 0 && addedWorkouts === 0
+              ? "No new items to merge"
+              : `Merged ${addedTemplates} new template(s) & ${addedWorkouts} new workout(s)`
+          );
+        } else {
+          showToast(`Imported ${addedTemplates} template(s) & ${addedWorkouts} workout(s)`);
+        }
       }
 
       function handleImportText(rawText) {
@@ -1472,18 +1681,18 @@
           return;
         }
 
-        if (!parsed || typeof parsed !== "object" || (!Array.isArray(parsed.templates) && !Array.isArray(parsed.workouts))) {
+        if (!isPlainObject(parsed) || (!Array.isArray(parsed.templates) && !Array.isArray(parsed.workouts))) {
           showToast("JSON does not look like a GymLog backup.");
           return;
         }
 
-        const tCount = Array.isArray(parsed.templates) ? parsed.templates.length : 0;
-        const wCount = Array.isArray(parsed.workouts) ? parsed.workouts.length : 0;
+        const tCount = Array.isArray(parsed.templates) ? parsed.templates.filter(isPlainObject).length : 0;
+        const wCount = Array.isArray(parsed.workouts) ? parsed.workouts.filter(isPlainObject).length : 0;
 
-        modalRoot.innerHTML = `
-          <div class="modal-backdrop" id="import-backdrop">
-            <div class="modal" role="dialog" aria-modal="true">
-              <h3>Import Backup</h3>
+        const html = `
+          <div class="modal-backdrop">
+            <div class="modal" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
+              <h3 id="import-modal-title">Import Backup</h3>
               <p class="muted" style="margin:8px 0 14px 0;">
                 Found <strong>${tCount}</strong> template(s) and <strong>${wCount}</strong> workout(s). How would you like to import?
               </p>
@@ -1496,18 +1705,16 @@
           </div>
         `;
 
-        const close = () => { modalRoot.innerHTML = ""; };
-        document.getElementById("imp-cancel-btn").addEventListener("click", close);
-        document.getElementById("import-backdrop").addEventListener("click", (e) => {
-          if (e.target.id === "import-backdrop") close();
-        });
-        document.getElementById("imp-merge-btn").addEventListener("click", () => {
-          close();
-          importParsedJson(parsed, "merge");
-        });
-        document.getElementById("imp-replace-btn").addEventListener("click", () => {
-          close();
-          importParsedJson(parsed, "replace");
+        showModal(html, (close) => {
+          document.getElementById("imp-cancel-btn").addEventListener("click", close);
+          document.getElementById("imp-merge-btn").addEventListener("click", () => {
+            close();
+            importParsedJson(parsed, "merge");
+          });
+          document.getElementById("imp-replace-btn").addEventListener("click", () => {
+            close();
+            importParsedJson(parsed, "replace");
+          });
         });
       }
 
@@ -1535,16 +1742,16 @@
             <h3>Export</h3>
             <p class="muted" style="margin:4px 0 12px 0;">Save a full backup file to your phone's Downloads folder.</p>
             <div class="row-wrap">
-              <button type="button" class="primary grow" id="export-file-btn">⬇ Download JSON</button>
-              <button type="button" class="grow" id="copy-json-btn">📋 Copy JSON</button>
+              <button type="button" class="primary grow" id="export-file-btn"><span aria-hidden="true">⬇</span> Download JSON</button>
+              <button type="button" class="grow" id="copy-json-btn"><span aria-hidden="true">📋</span> Copy JSON</button>
             </div>
           </div>
 
           <div class="card">
             <h3>Import</h3>
             <p class="muted" style="margin:4px 0 12px 0;">Load a previously exported <code>.json</code> backup file.</p>
-            <input type="file" id="import-file-input" accept=".json,application/json" class="hidden" />
-            <button type="button" class="primary full" id="import-file-btn">⬆ Choose JSON File</button>
+            <input type="file" id="import-file-input" class="hidden" />
+            <button type="button" class="primary full" id="import-file-btn"><span aria-hidden="true">⬆</span> Choose JSON File</button>
 
             <div class="divider"></div>
             <label for="paste-json-area">Or Paste JSON Backup</label>
@@ -1569,8 +1776,8 @@
           document.body.appendChild(a);
           a.click();
           a.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 1000);
-          showToast("Exported JSON backup");
+          setTimeout(() => URL.revokeObjectURL(url), 15000);
+          showToast("Download started (use Copy JSON if blocked)");
         });
 
         document.getElementById("copy-json-btn").addEventListener("click", async () => {
@@ -1580,10 +1787,14 @@
             showToast("Copied JSON to clipboard");
           } catch (_) {
             const area = document.getElementById("paste-json-area");
-            area.value = json;
-            area.focus();
-            area.select();
-            showToast("JSON placed in box below — copy manually");
+            if (area) {
+              area.value = json;
+              area.focus();
+              area.setSelectionRange(0, json.length);
+              showToast("JSON placed in box below — copy manually");
+            } else {
+              showToast("Clipboard blocked — stay on Backup tab to copy");
+            }
           }
         });
 
@@ -1594,10 +1805,13 @@
           if (!file) return;
           const reader = new FileReader();
           reader.onload = () => {
-            handleImportText(String(reader.result || ""));
             fileInput.value = "";
+            handleImportText(String(reader.result || ""));
           };
-          reader.onerror = () => showToast("Could not read selected file.");
+          reader.onerror = () => {
+            fileInput.value = "";
+            showToast("Could not read selected file.");
+          };
           reader.readAsText(file);
         });
 
@@ -1620,6 +1834,7 @@
               state.data = { version: 1, templates: [], workouts: [] };
               state.activeWorkoutId = null;
               state.editingTemplateId = null;
+              state.corruptRaw = null;
               saveData();
               render();
               showToast("All data erased");
@@ -1628,9 +1843,60 @@
         });
       }
 
+      function prependCorruptBanner() {
+        if (state.corruptRaw === null) return;
+        const banner = document.createElement("div");
+        banner.className = "alert-banner";
+        banner.setAttribute("role", "alert");
+        banner.innerHTML = `
+          <h3 style="margin:0 0 6px 0;">Stored data could not be read</h3>
+          <p class="muted" style="margin:0 0 10px 0;">
+            Auto-save is paused so your existing storage is not overwritten. Copy the raw data to recover it, or reset storage to start fresh.
+          </p>
+          <div class="row-wrap">
+            <button type="button" id="copy-corrupt-btn">Copy Raw Data</button>
+            <button type="button" class="danger" id="reset-corrupt-btn">Reset Storage</button>
+          </div>
+        `;
+        appEl.prepend(banner);
+
+        document.getElementById("copy-corrupt-btn").addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(state.corruptRaw);
+            showToast("Copied raw storage data");
+          } catch (_) {
+            openModal({
+              title: "Raw Stored Data",
+              bodyHtml: `<textarea readonly rows="6" style="width:100%;">${escapeHtml(state.corruptRaw)}</textarea>`,
+              confirmLabel: "Close",
+              confirmClass: "primary",
+              onConfirm: () => {}
+            });
+          }
+        });
+
+        document.getElementById("reset-corrupt-btn").addEventListener("click", () => {
+          openModal({
+            title: "Reset corrupt storage?",
+            bodyHtml: `<p class="muted" style="margin:0;">This clears the unreadable data in browser storage and re-enables auto-save.</p>`,
+            confirmLabel: "Reset Storage",
+            confirmClass: "danger",
+            onConfirm: () => {
+              state.corruptRaw = null;
+              saveData();
+              render();
+              showToast("Storage reset");
+            }
+          });
+        });
+      }
+
       function renderNav() {
         document.querySelectorAll(".nav-btn").forEach(btn => {
-          btn.classList.toggle("active", btn.dataset.tab === state.tab);
+          const isActive = btn.dataset.tab === state.tab;
+          btn.classList.toggle("active", isActive);
+          if (isActive) btn.setAttribute("aria-current", "page");
+          else btn.removeAttribute("aria-current");
         });
       }
 
@@ -1640,6 +1906,7 @@
         else if (state.tab === "history") renderHistoryTab();
         else if (state.tab === "templates") renderTemplatesTab();
         else if (state.tab === "data") renderDataTab();
+        prependCorruptBanner();
       }
 
       document.querySelectorAll(".nav-btn").forEach(btn => {
