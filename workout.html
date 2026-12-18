@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>GymLog — Workout Tracker</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1c2842;
+      --border: #2a3958;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --success: #22c55e;
+      --success-bg: rgba(34, 197, 94, 0.14);
+      --danger: #f87171;
+      --danger-bg: rgba(248, 113, 113, 0.14);
+      --warning: #fbbf24;
+      --radius: 14px;
+      --nav-height: 64px;
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --accent: #0284c7;
+      --accent-dark: #0369a1;
+      --success: #16a34a;
+      --success-bg: rgba(22, 163, 74, 0.12);
+      --danger: #dc2626;
+      --danger-bg: rgba(220, 38, 38, 0.1);
+      --warning: #d97706;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.45;
+      min-height: 100dvh;
+    }
+
+    body {
+      padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 20px);
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    [data-theme="light"] header {
+      background: rgba(241, 245, 249, 0.92);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: -0.01em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .save-pill {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--success-bg);
+      color: var(--success);
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .save-pill.visible {
+      opacity: 1;
+    }
+
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    h1, h2, h3 {
+      margin: 0 0 10px 0;
+      line-height: 1.25;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+    }
+
+    h3 {
+      font-size: 1.05rem;
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card.done-card {
+      border-color: var(--success);
+      background: linear-gradient(180deg, var(--success-bg), var(--surface) 60px);
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="search"],
+    textarea,
+    select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    textarea {
+      min-height: 44px;
+      resize: vertical;
+      line-height: 1.4;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .field {
+      margin-bottom: 10px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .row-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .grow {
+      flex: 1;
+      min-width: 0;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #082f49;
+      border-color: transparent;
+    }
+
+    [data-theme="light"] button.primary {
+      color: #ffffff;
+    }
+
+    button.success {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    button.danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: rgba(248, 113, 113, 0.35);
+    }
+
+    button.ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-muted);
+    }
+
+    button.icon-btn {
+      min-width: 40px;
+      min-height: 40px;
+      padding: 6px 10px;
+      font-size: 0.95rem;
+    }
+
+    button.full {
+      width: 100%;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .exercise-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .exercise-badge {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .done-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .done-toggle.checked {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: var(--success);
+    }
+
+    .template-pick-btn {
+      width: 100%;
+      justify-content: space-between;
+      text-align: left;
+      padding: 14px;
+      margin-bottom: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .template-pick-meta {
+      font-size: 0.85rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      height: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .nav-btn {
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      color: var(--text-muted);
+      flex-direction: column;
+      gap: 3px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      min-height: var(--nav-height);
+      padding: 6px 4px;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+    }
+
+    .nav-icon {
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .history-item-ex {
+      font-size: 0.9rem;
+      padding: 6px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .history-item-ex:first-child {
+      border-top: none;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      max-height: 85dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 14px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      max-width: calc(100% - 32px);
+      text-align: center;
+      display: none;
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 14px 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>🏋️</span>
+      <span>GymLog</span>
+    </div>
+    <div class="header-actions">
+      <span id="save-pill" class="save-pill">Saved</span>
+      <button id="theme-btn" class="icon-btn" type="button" title="Toggle light/dark theme" aria-label="Toggle theme">🌙</button>
+    </div>
+  </header>
+
+  <main id="app"></main>
+
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <button class="nav-btn active" data-tab="workout" type="button">
+      <span class="nav-icon">⚡</span>
+      <span>Workout</span>
+    </button>
+    <button class="nav-btn" data-tab="history" type="button">
+      <span class="nav-icon">📅</span>
+      <span>History</span>
+    </button>
+    <button class="nav-btn" data-tab="templates" type="button">
+      <span class="nav-icon">📋</span>
+      <span>Templates</span>
+    </button>
+    <button class="nav-btn" data-tab="data" type="button">
+      <span class="nav-icon">💾</span>
+      <span>Backup</span>
+    </button>
+  </nav>
+
+  <div id="modal-root"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "gymlog_data_v1";
+      const THEME_KEY = "gymlog_theme_v1";
+
+      const state = {
+        tab: "workout",
+        activeWorkoutId: null,
+        editingTemplateId: null,
+        historyQuery: "",
+        showLauncher: false,
+        data: {
+          version: 1,
+          templates: [],
+          workouts: []
+        }
+      };
+
+      const appEl = document.getElementById("app");
+      const modalRoot = document.getElementById("modal-root");
+      const savePill = document.getElementById("save-pill");
+      const toastEl = document.getElementById("toast");
+      const themeBtn = document.getElementById("theme-btn");
+
+      let saveTimer = null;
+      let toastTimer = null;
+
+      function uid(prefix) {
+        return prefix + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+      }
+
+      function todayISO() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      function formatDate(iso) {
+        if (!iso) return "";
+        const parts = iso.split("-");
+        if (parts.length !== 3) return iso;
+        const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        if (Number.isNaN(d.getTime())) return iso;
+        return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("show");
+        }, 2600);
+      }
+
+      function flashSaved() {
+        savePill.classList.add("visible");
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          savePill.classList.remove("visible");
+        }, 1200);
+      }
+
+      function saveData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+          flashSaved();
+        } catch (err) {
+          showToast("Warning: could not write to browser storage.");
+        }
+      }
+
+      function normalizeExercise(ex, isWorkout) {
+        const base = {
+          id: typeof ex?.id === "string" && ex.id ? ex.id : uid(isWorkout ? "wex" : "ex"),
+          name: String(ex?.name ?? ""),
+          target: String(ex?.target ?? ""),
+          notes: String(ex?.notes ?? "")
+        };
+        if (isWorkout) {
+          base.done = Boolean(ex?.done);
+        }
+        return base;
+      }
+
+      function normalizeData(raw) {
+        const templates = Array.isArray(raw?.templates) ? raw.templates.map(t => ({
+          id: typeof t?.id === "string" && t.id ? t.id : uid("tpl"),
+          name: String(t?.name ?? "Untitled Template"),
+          exercises: Array.isArray(t?.exercises) ? t.exercises.map(e => normalizeExercise(e, false)) : [],
+          updatedAt: String(t?.updatedAt ?? new Date().toISOString())
+        })) : [];
+
+        const workouts = Array.isArray(raw?.workouts) ? raw.workouts.map(w => ({
+          id: typeof w?.id === "string" && w.id ? w.id : uid("wo"),
+          date: String(w?.date ?? todayISO()),
+          name: String(w?.name ?? "Workout"),
+          templateId: typeof w?.templateId === "string" ? w.templateId : null,
+          notes: String(w?.notes ?? ""),
+          exercises: Array.isArray(w?.exercises) ? w.exercises.map(e => normalizeExercise(e, true)) : [],
+          createdAt: String(w?.createdAt ?? new Date().toISOString()),
+          updatedAt: String(w?.updatedAt ?? new Date().toISOString())
+        })) : [];
+
+        return { version: 1, templates, workouts };
+      }
+
+      function loadData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            state.data = normalizeData(JSON.parse(raw));
+          }
+        } catch (err) {
+          state.data = { version: 1, templates: [], workouts: [] };
+        }
+
+        // Default to the most recent workout from today if one exists
+        const today = todayISO();
+        const todays = sortedWorkouts().filter(w => w.date === today);
+        if (todays.length > 0) {
+          state.activeWorkoutId = todays[0].id;
+        }
+      }
+
+      function sortedWorkouts() {
+        return [...state.data.workouts].sort((a, b) => {
+          if (a.date !== b.date) return b.date.localeCompare(a.date);
+          return (b.createdAt || "").localeCompare(a.createdAt || "");
+        });
+      }
+
+      function getActiveWorkout() {
+        return state.data.workouts.find(w => w.id === state.activeWorkoutId) || null;
+      }
+
+      function getEditingTemplate() {
+        return state.data.templates.find(t => t.id === state.editingTemplateId) || null;
+      }
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        themeBtn.textContent = theme === "light" ? "☀️" : "🌙";
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", theme === "light" ? "#f1f5f9" : "#0b1120");
+      }
+
+      function initTheme() {
+        let saved = "dark";
+        try {
+          saved = localStorage.getItem(THEME_KEY) || "dark";
+        } catch (_) {}
+        applyTheme(saved);
+        themeBtn.addEventListener("click", () => {
+          const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+          applyTheme(next);
+          try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
+        });
+      }
+
+      function startWorkoutFromTemplate(templateId) {
+        const tpl = state.data.templates.find(t => t.id === templateId);
+        const now = new Date().toISOString();
+        const workout = {
+          id: uid("wo"),
+          date: todayISO(),
+          name: tpl ? tpl.name : "Custom Workout",
+          templateId: tpl ? tpl.id : null,
+          notes: "",
+          exercises: tpl
+            ? tpl.exercises.map(ex => ({
+                id: uid("wex"),
+                name: ex.name,
+                target: ex.target,
+                notes: ex.notes,
+                done: false
+              }))
+            : [{ id: uid("wex"), name: "", target: "", notes: "", done: false }],
+          createdAt: now,
+          updatedAt: now
+        };
+        state.data.workouts.unshift(workout);
+        state.activeWorkoutId = workout.id;
+        state.showLauncher = false;
+        state.tab = "workout";
+        saveData();
+        render();
+      }
+
+      function createNewTemplate(initialExercises) {
+        const tpl = {
+          id: uid("tpl"),
+          name: "",
+          exercises: initialExercises && initialExercises.length
+            ? initialExercises
+            : [
+                { id: uid("ex"), name: "", target: "", notes: "" },
+                { id: uid("ex"), name: "", target: "", notes: "" },
+                { id: uid("ex"), name: "", target: "", notes: "" },
+                { id: uid("ex"), name: "", target: "", notes: "" }
+              ],
+          updatedAt: new Date().toISOString()
+        };
+        state.data.templates.push(tpl);
+        state.editingTemplateId = tpl.id;
+        state.tab = "templates";
+        saveData();
+        render();
+      }
+
+      function loadStarterTemplates() {
+        const starters = [
+          {
+            id: uid("tpl"),
+            name: "Upper A",
+            updatedAt: new Date().toISOString(),
+            exercises: [
+              { id: uid("ex"), name: "Bench Press", target: "135 lb 3x8", notes: "Controlled descent" },
+              { id: uid("ex"), name: "Barbell Row", target: "115 lb 3x10", notes: "" },
+              { id: uid("ex"), name: "Overhead Press", target: "85 lb 3x8", notes: "" },
+              { id: uid("ex"), name: "Lat Pulldown", target: "100 lb 3x12", notes: "Wide grip" }
+            ]
+          },
+          {
+            id: uid("tpl"),
+            name: "Lower A",
+            updatedAt: new Date().toISOString(),
+            exercises: [
+              { id: uid("ex"), name: "Back Squat", target: "185 lb 3x5", notes: "" },
+              { id: uid("ex"), name: "Romanian Deadlift", target: "155 lb 3x8", notes: "Focus on hinge" },
+              { id: uid("ex"), name: "Leg Press", target: "270 lb 3x12", notes: "" },
+              { id: uid("ex"), name: "Standing Calf Raise", target: "90 lb 3x15", notes: "Pause at bottom" }
+            ]
+          }
+        ];
+        state.data.templates.push(...starters);
+        saveData();
+        render();
+        showToast("Added 2 sample templates");
+      }
+
+      function openModal({ title, bodyHtml, confirmLabel, confirmClass = "primary", onConfirm }) {
+        modalRoot.innerHTML = `
+          <div class="modal-backdrop" id="modal-backdrop">
+            <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+              <h3 id="modal-title">${escapeHtml(title)}</h3>
+              <div style="margin: 12px 0 18px 0;">${bodyHtml}</div>
+              <div class="row">
+                <button type="button" class="grow" id="modal-cancel">Cancel</button>
+                <button type="button" class="grow ${escapeHtml(confirmClass)}" id="modal-confirm">${escapeHtml(confirmLabel)}</button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const close = () => { modalRoot.innerHTML = ""; };
+        document.getElementById("modal-cancel").addEventListener("click", close);
+        document.getElementById("modal-backdrop").addEventListener("click", (e) => {
+          if (e.target.id === "modal-backdrop") close();
+        });
+        document.getElementById("modal-confirm").addEventListener("click", () => {
+          close();
+          onConfirm();
+        });
+      }
+
+      function syncTemplateFromWorkout(workout) {
+        const linkedTpl = workout.templateId
+          ? state.data.templates.find(t => t.id === workout.templateId)
+          : null;
+
+        if (linkedTpl) {
+          const previewList = workout.exercises
+            .map(e => `<li><strong>${escapeHtml(e.name || "(Unnamed)")}</strong>: ${escapeHtml(e.target || "—")}</li>`)
+            .join("");
+
+          openModal({
+            title: `Update template "${linkedTpl.name || "Untitled"}"?`,
+            bodyHtml: `
+              <p class="muted" style="margin:0 0 10px 0;">
+                This will overwrite the template's exercises, target weights, and notes with today's values:
+              </p>
+              <ul style="margin:0; padding-left:18px; font-size:0.92rem;">${previewList || "<li>(No exercises)</li>"}</ul>
+            `,
+            confirmLabel: "Update Template",
+            confirmClass: "primary",
+            onConfirm: () => {
+              linkedTpl.name = workout.name || linkedTpl.name;
+              linkedTpl.exercises = workout.exercises.map(ex => ({
+                id: uid("ex"),
+                name: ex.name,
+                target: ex.target,
+                notes: ex.notes
+              }));
+              linkedTpl.updatedAt = new Date().toISOString();
+              saveData();
+              showToast(`Updated template "${linkedTpl.name}"`);
+            }
+          });
+        } else {
+          openModal({
+            title: "Save workout as new template?",
+            bodyHtml: `<p class="muted" style="margin:0;">Create a reusable template named <strong>${escapeHtml(workout.name || "Custom Workout")}</strong> with these ${workout.exercises.length} exercise(s)?</p>`,
+            confirmLabel: "Save Template",
+            confirmClass: "primary",
+            onConfirm: () => {
+              const newTpl = {
+                id: uid("tpl"),
+                name: workout.name || "Custom Workout",
+                exercises: workout.exercises.map(ex => ({
+                  id: uid("ex"),
+                  name: ex.name,
+                  target: ex.target,
+                  notes: ex.notes
+                })),
+                updatedAt: new Date().toISOString()
+              };
+              state.data.templates.push(newTpl);
+              workout.templateId = newTpl.id;
+              saveData();
+              render();
+              showToast(`Saved template "${newTpl.name}"`);
+            }
+          });
+        }
+      }
+
+      function renderWorkoutLauncher() {
+        const tpls = state.data.templates;
+        const active = getActiveWorkout();
+
+        let html = `
+          <div class="section-header">
+            <div>
+              <h2>Start a Workout</h2>
+              <div class="muted">Pick a template to prefill today's log.</div>
+            </div>
+            ${active ? `<button type="button" id="back-to-active-btn">Back</button>` : ""}
+          </div>
+        `;
+
+        if (tpls.length === 0) {
+          html += `
+            <div class="empty-state">
+              <p style="margin-top:0;">You don't have any workout templates yet.</p>
+              <div class="row-wrap" style="justify-content:center;">
+                <button type="button" class="primary" id="launcher-new-tpl-btn">+ Create Template</button>
+                <button type="button" id="launcher-sample-btn">Load Sample Templates</button>
+              </div>
+            </div>
+          `;
+        } else {
+          html += tpls.map(t => {
+            const summary = t.exercises.map(e => e.name || "Untitled").join(" • ");
+            return `
+              <button type="button" class="template-pick-btn" data-start-tpl="${escapeHtml(t.id)}">
+                <div>
+                  <div style="font-size:1.05rem;">${escapeHtml(t.name || "Untitled Template")}</div>
+                  <div class="template-pick-meta">${t.exercises.length} exercise(s)${summary ? " — " + escapeHtml(summary) : ""}</div>
+                </div>
+                <span style="color:var(--accent); font-size:1.2rem;">→</span>
+              </button>
+            `;
+          }).join("");
+        }
+
+        html += `
+          <button type="button" class="full" id="start-blank-btn" style="margin-top:6px;">
+            + Start Blank Workout
+          </button>
+        `;
+
+        appEl.innerHTML = html;
+
+        document.querySelectorAll("[data-start-tpl]").forEach(btn => {
+          btn.addEventListener("click", () => startWorkoutFromTemplate(btn.dataset.startTpl));
+        });
+        document.getElementById("start-blank-btn")?.addEventListener("click", () => startWorkoutFromTemplate(null));
+        document.getElementById("back-to-active-btn")?.addEventListener("click", () => {
+          state.showLauncher = false;
+          render();
+        });
+        document.getElementById("launcher-new-tpl-btn")?.addEventListener("click", () => createNewTemplate());
+        document.getElementById("launcher-sample-btn")?.addEventListener("click", loadStarterTemplates);
+      }
+
+      function renderWorkoutTab() {
+        const workout = getActiveWorkout();
+        if (!workout || state.showLauncher) {
+          renderWorkoutLauncher();
+          return;
+        }
+
+        const linkedTpl = workout.templateId
+          ? state.data.templates.find(t => t.id === workout.templateId)
+          : null;
+        const doneCount = workout.exercises.filter(e => e.done).length;
+
+        const exercisesHtml = workout.exercises.map((ex, idx) => `
+          <div class="card ${ex.done ? "done-card" : ""}" data-ex-card="${escapeHtml(ex.id)}">
+            <div class="exercise-header">
+              <span class="exercise-badge">Exercise ${idx + 1}</span>
+              <div class="row">
+                <button
+                  type="button"
+                  class="done-toggle ${ex.done ? "checked" : ""}"
+                  data-toggle-done="${escapeHtml(ex.id)}"
+                >
+                  <span>${ex.done ? "✓ Done" : "Mark Done"}</span>
+                </button>
+                <button
+                  type="button"
+                  class="icon-btn danger"
+                  title="Remove exercise from this workout"
+                  aria-label="Remove exercise"
+                  data-remove-wex="${escapeHtml(ex.id)}"
+                >✕</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="wex-name-${escapeHtml(ex.id)}">Exercise Name</label>
+              <input
+                id="wex-name-${escapeHtml(ex.id)}"
+                type="text"
+                placeholder="e.g., Bench Press"
+                value="${escapeHtml(ex.name)}"
+                data-wex-id="${escapeHtml(ex.id)}"
+                data-wex-field="name"
+              />
+            </div>
+            <div class="field">
+              <label for="wex-target-${escapeHtml(ex.id)}">Weight / Reps</label>
+              <input
+                id="wex-target-${escapeHtml(ex.id)}"
+                type="text"
+                placeholder="e.g., 135 lb 3x8"
+                value="${escapeHtml(ex.target)}"
+                data-wex-id="${escapeHtml(ex.id)}"
+                data-wex-field="target"
+              />
+            </div>
+            <div class="field">
+              <label for="wex-notes-${escapeHtml(ex.id)}">Notes</label>
+              <textarea
+                id="wex-notes-${escapeHtml(ex.id)}"
+                rows="2"
+                placeholder="Form cues, how it felt, etc."
+                data-wex-id="${escapeHtml(ex.id)}"
+                data-wex-field="notes"
+              >${escapeHtml(ex.notes)}</textarea>
+            </div>
+          </div>
+        `).join("");
+
+        appEl.innerHTML = `
+          <div class="section-header">
+            <div>
+              <span class="pill" id="workout-progress-pill">${doneCount} / ${workout.exercises.length} done</span>
+            </div>
+            <button type="button" id="new-workout-btn">+ New Workout</button>
+          </div>
+
+          <div class="card">
+            <div class="row" style="align-items:flex-end; margin-bottom:10px;">
+              <div class="field grow" style="margin-bottom:0;">
+                <label for="wo-name">Workout Title</label>
+                <input id="wo-name" type="text" value="${escapeHtml(workout.name)}" placeholder="Workout name" />
+              </div>
+              <div class="field" style="width:155px; margin-bottom:0;">
+                <label for="wo-date">Date</label>
+                <input id="wo-date" type="date" value="${escapeHtml(workout.date)}" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="wo-notes">Session Notes (optional)</label>
+              <textarea id="wo-notes" rows="2" placeholder="Energy, bodyweight, overall notes...">${escapeHtml(workout.notes)}</textarea>
+            </div>
+          </div>
+
+          ${exercisesHtml || `<div class="empty-state">No exercises in this workout yet.</div>`}
+
+          <button type="button" class="full" id="add-wex-btn" style="margin-bottom:12px;">
+            + Add Exercise to This Workout
+          </button>
+
+          <div class="card">
+            <div style="font-weight:600; margin-bottom:4px;">
+              ${linkedTpl ? `Linked Template: ${escapeHtml(linkedTpl.name || "Untitled")}` : "Not linked to a template"}
+            </div>
+            <div class="muted" style="margin-bottom:10px;">
+              ${linkedTpl
+                ? "Push today's logged weights & notes back to the template for next time."
+                : "Save this workout's exercises as a reusable template."}
+            </div>
+            <div class="row-wrap">
+              <button type="button" class="success grow" id="sync-tpl-btn">
+                ${linkedTpl ? "↑ Update Template from Log" : "+ Save as New Template"}
+              </button>
+              <button type="button" class="danger" id="delete-active-wo-btn">Delete Log</button>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("new-workout-btn").addEventListener("click", () => {
+          state.showLauncher = true;
+          render();
+        });
+
+        document.getElementById("wo-name").addEventListener("input", (e) => {
+          workout.name = e.target.value;
+          workout.updatedAt = new Date().toISOString();
+          saveData();
+        });
+
+        document.getElementById("wo-date").addEventListener("change", (e) => {
+          workout.date = e.target.value || todayISO();
+          workout.updatedAt = new Date().toISOString();
+          saveData();
+        });
+
+        document.getElementById("wo-notes").addEventListener("input", (e) => {
+          workout.notes = e.target.value;
+          workout.updatedAt = new Date().toISOString();
+          saveData();
+        });
+
+        appEl.querySelectorAll("[data-wex-id]").forEach(el => {
+          el.addEventListener("input", (e) => {
+            const ex = workout.exercises.find(item => item.id === e.target.dataset.wexId);
+            if (!ex) return;
+            ex[e.target.dataset.wexField] = e.target.value;
+            workout.updatedAt = new Date().toISOString();
+            saveData();
+          });
+        });
+
+        appEl.querySelectorAll("[data-toggle-done]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const ex = workout.exercises.find(item => item.id === btn.dataset.toggleDone);
+            if (!ex) return;
+            ex.done = !ex.done;
+            workout.updatedAt = new Date().toISOString();
+            saveData();
+            btn.classList.toggle("checked", ex.done);
+            btn.querySelector("span").textContent = ex.done ? "✓ Done" : "Mark Done";
+            const card = appEl.querySelector(`[data-ex-card="${CSS.escape(ex.id)}"]`);
+            if (card) card.classList.toggle("done-card", ex.done);
+            const pill = document.getElementById("workout-progress-pill");
+            if (pill) {
+              const count = workout.exercises.filter(x => x.done).length;
+              pill.textContent = `${count} / ${workout.exercises.length} done`;
+            }
+          });
+        });
+
+        appEl.querySelectorAll("[data-remove-wex]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const exId = btn.dataset.removeWex;
+            workout.exercises = workout.exercises.filter(item => item.id !== exId);
+            workout.updatedAt = new Date().toISOString();
+            saveData();
+            render();
+          });
+        });
+
+        document.getElementById("add-wex-btn").addEventListener("click", () => {
+          workout.exercises.push({ id: uid("wex"), name: "", target: "", notes: "", done: false });
+          workout.updatedAt = new Date().toISOString();
+          saveData();
+          render();
+        });
+
+        document.getElementById("sync-tpl-btn").addEventListener("click", () => syncTemplateFromWorkout(workout));
+
+        document.getElementById("delete-active-wo-btn").addEventListener("click", () => {
+          openModal({
+            title: "Delete this workout log?",
+            bodyHtml: `<p class="muted" style="margin:0;">This will permanently remove "${escapeHtml(workout.name || "Workout")}" (${escapeHtml(formatDate(workout.date))}) from your history.</p>`,
+            confirmLabel: "Delete",
+            confirmClass: "danger",
+            onConfirm: () => {
+              state.data.workouts = state.data.workouts.filter(w => w.id !== workout.id);
+              state.activeWorkoutId = null;
+              saveData();
+              render();
+              showToast("Workout deleted");
+            }
+          });
+        });
+      }
+
+      function buildHistoryListHtml(all) {
+        const q = state.historyQuery.trim().toLowerCase();
+        const filtered = q
+          ? all.filter(w =>
+              (w.name || "").toLowerCase().includes(q) ||
+              (w.date || "").toLowerCase().includes(q) ||
+              (w.notes || "").toLowerCase().includes(q) ||
+              w.exercises.some(e =>
+                (e.name || "").toLowerCase().includes(q) ||
+                (e.target || "").toLowerCase().includes(q) ||
+                (e.notes || "").toLowerCase().includes(q)
+              )
+            )
+          : all;
+
+        if (!filtered.length) {
+          return `<div class="empty-state">${all.length ? "No workouts match your search." : "No logged workouts yet. Start one from the Workout tab!"}</div>`;
+        }
+
+        return filtered.map(w => {
+          const exRows = w.exercises.map(ex => `
+            <div class="history-item-ex">
+              <div class="row" style="justify-content:space-between; align-items:baseline;">
+                <strong>${ex.done ? "✓ " : ""}${escapeHtml(ex.name || "Unnamed Exercise")}</strong>
+                <span style="color:var(--accent); font-weight:600;">${escapeHtml(ex.target || "—")}</span>
+              </div>
+              ${ex.notes ? `<div class="muted" style="margin-top:2px;">${escapeHtml(ex.notes)}</div>` : ""}
+            </div>
+          `).join("");
+
+          return `
+            <div class="card">
+              <div class="row" style="justify-content:space-between; align-items:flex-start; margin-bottom:6px;">
+                <div>
+                  <h3 style="margin:0;">${escapeHtml(w.name || "Untitled Workout")}</h3>
+                  <div class="muted">${escapeHtml(formatDate(w.date))}</div>
+                </div>
+                <div class="row">
+                  <button type="button" class="icon-btn" data-open-wo="${escapeHtml(w.id)}">Edit</button>
+                  <button type="button" class="icon-btn danger" data-del-wo="${escapeHtml(w.id)}" aria-label="Delete workout">✕</button>
+                </div>
+              </div>
+              ${w.notes ? `<p class="muted" style="margin:0 0 8px 0;">${escapeHtml(w.notes)}</p>` : ""}
+              <div>${exRows || `<div class="muted">No exercises logged.</div>`}</div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function bindHistoryListEvents(listEl) {
+        listEl.querySelectorAll("[data-open-wo]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.activeWorkoutId = btn.dataset.openWo;
+            state.showLauncher = false;
+            state.tab = "workout";
+            render();
+          });
+        });
+
+        listEl.querySelectorAll("[data-del-wo]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const w = state.data.workouts.find(item => item.id === btn.dataset.delWo);
+            if (!w) return;
+            openModal({
+              title: "Delete workout entry?",
+              bodyHtml: `<p class="muted" style="margin:0;">Remove "${escapeHtml(w.name || "Workout")}" on ${escapeHtml(formatDate(w.date))}?</p>`,
+              confirmLabel: "Delete",
+              confirmClass: "danger",
+              onConfirm: () => {
+                state.data.workouts = state.data.workouts.filter(item => item.id !== w.id);
+                if (state.activeWorkoutId === w.id) state.activeWorkoutId = null;
+                saveData();
+                render();
+                showToast("Workout deleted");
+              }
+            });
+          });
+        });
+      }
+
+      function renderHistoryTab() {
+        const all = sortedWorkouts();
+
+        appEl.innerHTML = `
+          <div class="section-header">
+            <div>
+              <h2>Workout History</h2>
+              <div class="muted">${all.length} logged workout(s)</div>
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom:14px;">
+            <input id="history-search" type="search" placeholder="Filter by workout, exercise, or date..." value="${escapeHtml(state.historyQuery)}" />
+          </div>
+
+          <div id="history-list">${buildHistoryListHtml(all)}</div>
+        `;
+
+        const listEl = document.getElementById("history-list");
+        bindHistoryListEvents(listEl);
+
+        document.getElementById("history-search").addEventListener("input", (e) => {
+          state.historyQuery = e.target.value;
+          listEl.innerHTML = buildHistoryListHtml(all);
+          bindHistoryListEvents(listEl);
+        });
+      }
+
+      function renderTemplateEditor(tpl) {
+        const exHtml = tpl.exercises.map((ex, idx) => `
+          <div class="card">
+            <div class="exercise-header">
+              <span class="exercise-badge">Exercise ${idx + 1}</span>
+              <div class="row">
+                <button type="button" class="icon-btn" data-move-ex="${idx}" data-dir="-1" ${idx === 0 ? "disabled" : ""} aria-label="Move up">↑</button>
+                <button type="button" class="icon-btn" data-move-ex="${idx}" data-dir="1" ${idx === tpl.exercises.length - 1 ? "disabled" : ""} aria-label="Move down">↓</button>
+                <button type="button" class="icon-btn danger" data-del-tex="${escapeHtml(ex.id)}" aria-label="Remove exercise">✕</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="tex-name-${escapeHtml(ex.id)}">Exercise Name</label>
+              <input
+                id="tex-name-${escapeHtml(ex.id)}"
+                type="text"
+                placeholder="e.g., Back Squat"
+                value="${escapeHtml(ex.name)}"
+                data-tex-id="${escapeHtml(ex.id)}"
+                data-tex-field="name"
+              />
+            </div>
+            <div class="field">
+              <label for="tex-target-${escapeHtml(ex.id)}">Target Weight / Reps</label>
+              <input
+                id="tex-target-${escapeHtml(ex.id)}"
+                type="text"
+                placeholder="e.g., 185 lb 3x5"
+                value="${escapeHtml(ex.target)}"
+                data-tex-id="${escapeHtml(ex.id)}"
+                data-tex-field="target"
+              />
+            </div>
+            <div class="field">
+              <label for="tex-notes-${escapeHtml(ex.id)}">Notes</label>
+              <textarea
+                id="tex-notes-${escapeHtml(ex.id)}"
+                rows="2"
+                placeholder="Setup, cues, rest time..."
+                data-tex-id="${escapeHtml(ex.id)}"
+                data-tex-field="notes"
+              >${escapeHtml(ex.notes)}</textarea>
+            </div>
+          </div>
+        `).join("");
+
+        appEl.innerHTML = `
+          <div class="section-header">
+            <button type="button" id="tpl-back-btn">← All Templates</button>
+            <button type="button" class="primary" id="tpl-start-btn">Start Workout →</button>
+          </div>
+
+          <div class="card">
+            <div class="field">
+              <label for="tpl-name">Template Name</label>
+              <input id="tpl-name" type="text" placeholder="e.g., Push Day" value="${escapeHtml(tpl.name)}" />
+            </div>
+          </div>
+
+          ${exHtml || `<div class="empty-state">No exercises in this template yet.</div>`}
+
+          <button type="button" class="full" id="add-tex-btn" style="margin-bottom:12px;">
+            + Add Exercise
+          </button>
+
+          <button type="button" class="danger full" id="delete-tpl-btn">
+            Delete Template
+          </button>
+        `;
+
+        document.getElementById("tpl-back-btn").addEventListener("click", () => {
+          state.editingTemplateId = null;
+          render();
+        });
+
+        document.getElementById("tpl-start-btn").addEventListener("click", () => {
+          startWorkoutFromTemplate(tpl.id);
+        });
+
+        document.getElementById("tpl-name").addEventListener("input", (e) => {
+          tpl.name = e.target.value;
+          tpl.updatedAt = new Date().toISOString();
+          saveData();
+        });
+
+        appEl.querySelectorAll("[data-tex-id]").forEach(el => {
+          el.addEventListener("input", (e) => {
+            const ex = tpl.exercises.find(item => item.id === e.target.dataset.texId);
+            if (!ex) return;
+            ex[e.target.dataset.texField] = e.target.value;
+            tpl.updatedAt = new Date().toISOString();
+            saveData();
+          });
+        });
+
+        appEl.querySelectorAll("[data-move-ex]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.moveEx);
+            const dir = Number(btn.dataset.dir);
+            const targetIdx = idx + dir;
+            if (targetIdx < 0 || targetIdx >= tpl.exercises.length) return;
+            const [item] = tpl.exercises.splice(idx, 1);
+            tpl.exercises.splice(targetIdx, 0, item);
+            tpl.updatedAt = new Date().toISOString();
+            saveData();
+            render();
+          });
+        });
+
+        appEl.querySelectorAll("[data-del-tex]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            tpl.exercises = tpl.exercises.filter(item => item.id !== btn.dataset.delTex);
+            tpl.updatedAt = new Date().toISOString();
+            saveData();
+            render();
+          });
+        });
+
+        document.getElementById("add-tex-btn").addEventListener("click", () => {
+          tpl.exercises.push({ id: uid("ex"), name: "", target: "", notes: "" });
+          tpl.updatedAt = new Date().toISOString();
+          saveData();
+          render();
+        });
+
+        document.getElementById("delete-tpl-btn").addEventListener("click", () => {
+          openModal({
+            title: "Delete template?",
+            bodyHtml: `<p class="muted" style="margin:0;">Delete "${escapeHtml(tpl.name || "Untitled Template")}"? Past workout logs won't be deleted.</p>`,
+            confirmLabel: "Delete",
+            confirmClass: "danger",
+            onConfirm: () => {
+              state.data.templates = state.data.templates.filter(t => t.id !== tpl.id);
+              state.editingTemplateId = null;
+              saveData();
+              render();
+              showToast("Template deleted");
+            }
+          });
+        });
+      }
+
+      function renderTemplatesTab() {
+        const editing = getEditingTemplate();
+        if (editing) {
+          renderTemplateEditor(editing);
+          return;
+        }
+
+        const tpls = state.data.templates;
+        const listHtml = tpls.map(t => `
+          <div class="card">
+            <div class="row" style="justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
+              <div>
+                <h3 style="margin:0;">${escapeHtml(t.name || "Untitled Template")}</h3>
+                <div class="muted">${t.exercises.length} exercise(s)</div>
+              </div>
+              <div class="row">
+                <button type="button" class="primary" data-use-tpl="${escapeHtml(t.id)}">Start</button>
+                <button type="button" data-edit-tpl="${escapeHtml(t.id)}">Edit</button>
+              </div>
+            </div>
+            ${t.exercises.map(e => `
+              <div class="history-item-ex">
+                <div class="row" style="justify-content:space-between;">
+                  <span>${escapeHtml(e.name || "Unnamed")}</span>
+                  <span style="color:var(--accent); font-weight:600;">${escapeHtml(e.target || "—")}</span>
+                </div>
+                ${e.notes ? `<div class="muted">${escapeHtml(e.notes)}</div>` : ""}
+              </div>
+            `).join("")}
+          </div>
+        `).join("");
+
+        appEl.innerHTML = `
+          <div class="section-header">
+            <div>
+              <h2>Templates</h2>
+              <div class="muted">Define workouts and target weights.</div>
+            </div>
+            <button type="button" class="primary" id="new-tpl-btn">+ New</button>
+          </div>
+
+          ${tpls.length
+            ? listHtml
+            : `
+              <div class="empty-state">
+                <p style="margin-top:0;">No templates yet. Create your first workout template or load samples.</p>
+                <div class="row-wrap" style="justify-content:center;">
+                  <button type="button" class="primary" id="empty-new-tpl-btn">+ Create Template</button>
+                  <button type="button" id="empty-sample-tpl-btn">Load Sample Templates</button>
+                </div>
+              </div>
+            `
+          }
+        `;
+
+        document.getElementById("new-tpl-btn").addEventListener("click", () => createNewTemplate());
+        document.getElementById("empty-new-tpl-btn")?.addEventListener("click", () => createNewTemplate());
+        document.getElementById("empty-sample-tpl-btn")?.addEventListener("click", loadStarterTemplates);
+
+        appEl.querySelectorAll("[data-edit-tpl]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            state.editingTemplateId = btn.dataset.editTpl;
+            render();
+          });
+        });
+
+        appEl.querySelectorAll("[data-use-tpl]").forEach(btn => {
+          btn.addEventListener("click", () => startWorkoutFromTemplate(btn.dataset.useTpl));
+        });
+      }
+
+      function buildExportPayload() {
+        return {
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          templates: state.data.templates,
+          workouts: state.data.workouts
+        };
+      }
+
+      function importParsedJson(parsed, mode) {
+        if (!parsed || typeof parsed !== "object" || (!Array.isArray(parsed.templates) && !Array.isArray(parsed.workouts))) {
+          showToast("Invalid GymLog JSON format.");
+          return;
+        }
+        const incoming = normalizeData(parsed);
+
+        if (mode === "replace") {
+          state.data = incoming;
+          state.activeWorkoutId = sortedWorkouts()[0]?.id || null;
+          state.editingTemplateId = null;
+        } else {
+          const tplIds = new Set(state.data.templates.map(t => t.id));
+          const woIds = new Set(state.data.workouts.map(w => w.id));
+          for (const t of incoming.templates) {
+            if (!tplIds.has(t.id)) state.data.templates.push(t);
+          }
+          for (const w of incoming.workouts) {
+            if (!woIds.has(w.id)) state.data.workouts.push(w);
+          }
+        }
+
+        saveData();
+        render();
+        showToast(`Imported ${incoming.templates.length} template(s) & ${incoming.workouts.length} workout(s)`);
+      }
+
+      function handleImportText(rawText) {
+        let parsed;
+        try {
+          parsed = JSON.parse(rawText);
+        } catch (err) {
+          showToast("Could not parse JSON file.");
+          return;
+        }
+
+        if (!parsed || typeof parsed !== "object" || (!Array.isArray(parsed.templates) && !Array.isArray(parsed.workouts))) {
+          showToast("JSON does not look like a GymLog backup.");
+          return;
+        }
+
+        const tCount = Array.isArray(parsed.templates) ? parsed.templates.length : 0;
+        const wCount = Array.isArray(parsed.workouts) ? parsed.workouts.length : 0;
+
+        modalRoot.innerHTML = `
+          <div class="modal-backdrop" id="import-backdrop">
+            <div class="modal" role="dialog" aria-modal="true">
+              <h3>Import Backup</h3>
+              <p class="muted" style="margin:8px 0 14px 0;">
+                Found <strong>${tCount}</strong> template(s) and <strong>${wCount}</strong> workout(s). How would you like to import?
+              </p>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <button type="button" class="primary full" id="imp-merge-btn">Merge (keep existing, add new)</button>
+                <button type="button" class="danger full" id="imp-replace-btn">Replace All Current Data</button>
+                <button type="button" class="full" id="imp-cancel-btn">Cancel</button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const close = () => { modalRoot.innerHTML = ""; };
+        document.getElementById("imp-cancel-btn").addEventListener("click", close);
+        document.getElementById("import-backdrop").addEventListener("click", (e) => {
+          if (e.target.id === "import-backdrop") close();
+        });
+        document.getElementById("imp-merge-btn").addEventListener("click", () => {
+          close();
+          importParsedJson(parsed, "merge");
+        });
+        document.getElementById("imp-replace-btn").addEventListener("click", () => {
+          close();
+          importParsedJson(parsed, "replace");
+        });
+      }
+
+      function renderDataTab() {
+        appEl.innerHTML = `
+          <div class="section-header">
+            <div>
+              <h2>Backup & Storage</h2>
+              <div class="muted">Export or restore your templates & logs as JSON.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Current Data</h3>
+            <div class="row-wrap" style="margin-top:8px;">
+              <span class="pill">${state.data.templates.length} template(s)</span>
+              <span class="pill">${state.data.workouts.length} workout(s)</span>
+            </div>
+            <p class="muted" style="margin:10px 0 0 0;">
+              Data auto-saves in your browser's local storage. Export a JSON file regularly so you never lose your logs if browser data is cleared.
+            </p>
+          </div>
+
+          <div class="card">
+            <h3>Export</h3>
+            <p class="muted" style="margin:4px 0 12px 0;">Save a full backup file to your phone's Downloads folder.</p>
+            <div class="row-wrap">
+              <button type="button" class="primary grow" id="export-file-btn">⬇ Download JSON</button>
+              <button type="button" class="grow" id="copy-json-btn">📋 Copy JSON</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Import</h3>
+            <p class="muted" style="margin:4px 0 12px 0;">Load a previously exported <code>.json</code> backup file.</p>
+            <input type="file" id="import-file-input" accept=".json,application/json" class="hidden" />
+            <button type="button" class="primary full" id="import-file-btn">⬆ Choose JSON File</button>
+
+            <div class="divider"></div>
+            <label for="paste-json-area">Or Paste JSON Backup</label>
+            <textarea id="paste-json-area" rows="3" placeholder='{"version":1,"templates":[...],"workouts":[...]}'></textarea>
+            <button type="button" class="full" id="import-paste-btn" style="margin-top:8px;">Import Pasted JSON</button>
+          </div>
+
+          <div class="card">
+            <h3>Reset</h3>
+            <p class="muted" style="margin:4px 0 12px 0;">Clear all templates and workout history from this device.</p>
+            <button type="button" class="danger full" id="wipe-all-btn">Erase All Data</button>
+          </div>
+        `;
+
+        document.getElementById("export-file-btn").addEventListener("click", () => {
+          const json = JSON.stringify(buildExportPayload(), null, 2);
+          const blob = new Blob([json], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `gymlog-backup-${todayISO()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast("Exported JSON backup");
+        });
+
+        document.getElementById("copy-json-btn").addEventListener("click", async () => {
+          const json = JSON.stringify(buildExportPayload(), null, 2);
+          try {
+            await navigator.clipboard.writeText(json);
+            showToast("Copied JSON to clipboard");
+          } catch (_) {
+            const area = document.getElementById("paste-json-area");
+            area.value = json;
+            area.focus();
+            area.select();
+            showToast("JSON placed in box below — copy manually");
+          }
+        });
+
+        const fileInput = document.getElementById("import-file-input");
+        document.getElementById("import-file-btn").addEventListener("click", () => fileInput.click());
+        fileInput.addEventListener("change", (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            handleImportText(String(reader.result || ""));
+            fileInput.value = "";
+          };
+          reader.onerror = () => showToast("Could not read selected file.");
+          reader.readAsText(file);
+        });
+
+        document.getElementById("import-paste-btn").addEventListener("click", () => {
+          const raw = document.getElementById("paste-json-area").value.trim();
+          if (!raw) {
+            showToast("Paste JSON data first.");
+            return;
+          }
+          handleImportText(raw);
+        });
+
+        document.getElementById("wipe-all-btn").addEventListener("click", () => {
+          openModal({
+            title: "Erase all data?",
+            bodyHtml: `<p class="muted" style="margin:0;">This deletes every template and workout log from browser storage. Export a JSON backup first if you want to keep your data.</p>`,
+            confirmLabel: "Erase Everything",
+            confirmClass: "danger",
+            onConfirm: () => {
+              state.data = { version: 1, templates: [], workouts: [] };
+              state.activeWorkoutId = null;
+              state.editingTemplateId = null;
+              saveData();
+              render();
+              showToast("All data erased");
+            }
+          });
+        });
+      }
+
+      function renderNav() {
+        document.querySelectorAll(".nav-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.tab === state.tab);
+        });
+      }
+
+      function render() {
+        renderNav();
+        if (state.tab === "workout") renderWorkoutTab();
+        else if (state.tab === "history") renderHistoryTab();
+        else if (state.tab === "templates") renderTemplatesTab();
+        else if (state.tab === "data") renderDataTab();
+      }
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.tab = btn.dataset.tab;
+          state.showLauncher = false;
+          render();
+        });
+      });
+
+      initTheme();
+      loadData();
+      render();
+    })();
+  </script>
+</body>
+</html>
